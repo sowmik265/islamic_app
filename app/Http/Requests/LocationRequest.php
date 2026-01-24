@@ -11,6 +11,7 @@ class LocationRequest extends FormRequest
         return [
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
+            // 'date' => 'nullable|date',
         ];
     }
 
@@ -19,4 +20,3 @@ class LocationRequest extends FormRequest
         return true;
     }
 }
-

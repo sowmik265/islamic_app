@@ -4,23 +4,26 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LocationRequest;
+use App\Services\LocationService;
 use Illuminate\Http\JsonResponse;
 
 class LocationController extends Controller
 {
+    private LocationService $locationService;
+
+    public function __construct(LocationService $locationService)
+    {
+        $this->locationService = $locationService;
+    }
+
     public function getLocationInfo(LocationRequest $request): JsonResponse
     {
-        $city = "Dhaka"; // Replace with real geo API if needed
-        $country = "Bangladesh";
+        $latitude  = $request->input('latitude');
+        $longitude = $request->input('longitude');
+        // $date      = $request->input('date');
 
-        $hijri_date = "Rajab 16, 1447 AH"; // Optional: dynamic calculation
-        $gregorian_date = $request->input('date', date('Y-m-d'));
+        $data = $this->locationService->getLocationInfo($latitude, $longitude);
 
-        return response()->json([
-            'city' => $city,
-            'country' => $country,
-            'hijri_date' => $hijri_date,
-            'gregorian_date' => $gregorian_date,
-        ]);
+        return response()->json($data);
     }
 }

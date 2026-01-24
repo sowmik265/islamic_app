@@ -8,7 +8,7 @@ use App\Http\Controllers\Api\PrayerTimeController;
 Route::prefix('v1')->group(function () {
 
     // Location & Date API
-    Route::get('/location-info', [LocationController::class, 'getLocationInfo']);
+    Route::post('/location-info', [LocationController::class, 'getLocationInfo']);
 
     // Prayer Time API
     Route::get('/prayer-times', [PrayerTimeController::class, 'getPrayerTimes']);
