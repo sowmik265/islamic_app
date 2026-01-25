@@ -16,25 +16,15 @@ class PrayerTimeController extends Controller
         $this->prayerService = $prayerService;
     }
 
-    // Dynamic prayer times API
+    /**
+     * Get prayer times along with prohibited times
+     */
     public function getPrayerTimes(PrayerTimeRequest $request): JsonResponse
     {
         $data = $this->prayerService->calculatePrayerTimes(
-            $request->latitude,
-            $request->longitude,
-            $request->date
-        );
-
-        return response()->json($data);
-    }
-
-    // Prohibited prayer times API
-    public function getProhibitedTimes(PrayerTimeRequest $request): JsonResponse
-    {
-        $data = $this->prayerService->getProhibitedTimes(
-            $request->latitude,
-            $request->longitude,
-            $request->date
+            $request->input('latitude'),
+            $request->input('longitude'),
+            $request->input('date') // nullable, service handles default
         );
 
         return response()->json($data);

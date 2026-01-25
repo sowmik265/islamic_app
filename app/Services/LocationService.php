@@ -31,7 +31,7 @@ class LocationService
         return [
             'city' => $city,
             'country' => $country,
-            'hijri_date' => $this->calculateHijriDate(),  // still placeholder
+            'hijri_date' => $this->calculateHijriDate(),
             'gregorian_date' => date('Y-m-d'),            // always today
         ];
     }

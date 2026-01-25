@@ -18,7 +18,7 @@ class LocationController extends Controller
 
     public function getLocationInfo(LocationRequest $request): JsonResponse
     {
-        $latitude  = $request->input('latitude');
+        $latitude = $request->input('latitude');
         $longitude = $request->input('longitude');
         // $date      = $request->input('date');
 

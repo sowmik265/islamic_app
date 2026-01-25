@@ -3,42 +3,73 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
+use Carbon\Carbon;
 
 class PrayerTimeService
 {
     protected string $aladhanApi = 'https://api.aladhan.com/v1/timings/';
 
-    // Get dynamic prayer times from Aladhan API
-    public function calculatePrayerTimes(float $lat, float $lon, string $date): array
-    {
-        $response = Http::get($this->aladhanApi, [
+    public function calculatePrayerTimes(
+        float $lat,
+        float $lon,
+        ?string $date = null
+    ): array {
+        $date = $date ?? now()->toDateString();
+
+        $response = Http::get($this->aladhanApi . $date, [
             'latitude' => $lat,
             'longitude' => $lon,
-            'date' => $date,
-            'method' => 2, // Muslim World League method
+            'method' => 2, // Muslim World League
         ]);
 
-        if ($response->successful()) {
-            $data = $response->json()['data']['timings'];
-            return [
-                'fajr' => ['start' => $data['Fajr'], 'end' => $data['Sunrise']],
-                'dhuhr' => ['start' => $data['Dhuhr'], 'end' => $data['Asr']],
-                'asr' => ['start' => $data['Asr'], 'end' => $data['Maghrib']],
-                'maghrib' => ['start' => $data['Maghrib'], 'end' => $data['Isha']],
-                'isha' => ['start' => $data['Isha'], 'end' => $data['Fajr']],
-            ];
+        if (!$response->successful()) {
+            return [];
         }
 
-        return []; // fallback empty
+        $timings = $response->json('data.timings');
+
+        return [
+            'timings' => [
+                'fajr' => $timings['Fajr'],
+                'sunrise' => $timings['Sunrise'],
+                'dhuhr' => $timings['Dhuhr'],
+                'asr' => $timings['Asr'],
+                'sunset' => $timings['Sunset'],
+                'maghrib' => $timings['Maghrib'],
+                'isha' => $timings['Isha'],
+            ],
+            'prohibited_times' => $this->getProhibitedTimesFromTimings($timings),
+        ];
     }
 
-    // Get prohibited times
-    public function getProhibitedTimes(float $lat, float $lon, string $date): array
+    /**
+     * REAL prohibited time calculation
+     */
+    private function getProhibitedTimesFromTimings(array $timings): array
     {
+        $sunrise = Carbon::parse($timings['Sunrise']);
+        $dhuhr = Carbon::parse($timings['Dhuhr']);
+        $asr = Carbon::parse($timings['Asr']);
+        $sunset = Carbon::parse($timings['Sunset']);
+
         return [
-            'dawn' => ['start' => '05:00', 'end' => '06:00'],
-            'afternoon' => ['start' => '12:00', 'end' => '12:30'],
-            'evening' => ['start' => '18:00', 'end' => '18:20'],
+            // After Fajr until sun rises completely
+            'after_fajr' => [
+                'start' => $timings['Fajr'],
+                'end' => $sunrise->copy()->addMinutes(15)->format('H:i'),
+            ],
+
+            // Solar noon (zawal)
+            'zenith' => [
+                'start' => $dhuhr->copy()->subMinutes(10)->format('H:i'),
+                'end' => $timings['Dhuhr'],
+            ],
+
+            // After Asr until sunset
+            'after_asr' => [
+                'start' => $timings['Asr'],
+                'end' => $sunset->copy()->addMinutes(15)->format('H:i'),
+            ],
         ];
     }
 }
