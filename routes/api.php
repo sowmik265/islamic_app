@@ -1,6 +1,6 @@
 <?php
 
-use Illuminate\Http\Request;
+// use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\PrayerTimeController;
@@ -12,6 +12,9 @@ Route::prefix('v1')->group(function () {
 
     // Prayer Times (includes prohibited times)
     Route::get('/prayer-times', [PrayerTimeController::class, 'getPrayerTimes']);
+
+    //Iftar & Sehri Times API
+    Route::get('/ramadan-times', [PrayerTimeController::class, 'getRamadanTimes']);
 });
 
 // Optional test route

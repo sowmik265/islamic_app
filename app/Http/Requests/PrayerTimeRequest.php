@@ -12,6 +12,8 @@ class PrayerTimeRequest extends FormRequest
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
             'date' => 'nullable|date',
+            'timezone' => 'nullable|string', // e.g. 'Asia/Dhaka'
+
         ];
     }
 

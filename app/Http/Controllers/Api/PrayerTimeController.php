@@ -9,24 +9,40 @@ use Illuminate\Http\JsonResponse;
 
 class PrayerTimeController extends Controller
 {
-    protected PrayerTimeService $prayerService;
+    private PrayerTimeService $prayerTimeService;
 
-    public function __construct(PrayerTimeService $prayerService)
+    public function __construct(PrayerTimeService $prayerTimeService)
     {
-        $this->prayerService = $prayerService;
+        $this->prayerTimeService = $prayerTimeService;
     }
 
     /**
-     * Get prayer times along with prohibited times
+     * Normal prayer times
      */
     public function getPrayerTimes(PrayerTimeRequest $request): JsonResponse
     {
-        $data = $this->prayerService->calculatePrayerTimes(
-            $request->input('latitude'),
-            $request->input('longitude'),
-            $request->input('date') // nullable, service handles default
+        $data = $this->prayerTimeService->calculatePrayerTimes(
+            $request->latitude,
+            $request->longitude,
+            $request->date
         );
 
         return response()->json($data);
     }
+
+    /**
+     * Ramadan Sehri & Iftar times
+     */
+    public function getRamadanTimes(PrayerTimeRequest $request): JsonResponse
+    {
+        $data = $this->prayerTimeService->getRamadanTimes(
+            $request->latitude,
+            $request->longitude,
+            $request->date,
+            $request->input('timezone') // optional
+        );
+
+        return response()->json($data);
+    }
+
 }
